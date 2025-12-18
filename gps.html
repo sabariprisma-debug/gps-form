@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Field Visit</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<h3>Field Visit</h3>
+
+<form id="visitForm">
+  Staff Name<br>
+  <input type="text" id="staff" required><br><br>
+  <button type="submit">Submit</button>
+</form>
+
+<p id="status"></p>
+
+<script>
+const WEB_APP_URL = 'https://script.google.com/macros/library/d/1X22sVYcB01j4hxYp1Zi2yQuURanX3QjSYj7771cnY8ASbugnOH59bVqA/1';
+
+let lat = '';
+let lng = '';
+let accuracy = '';
+
+navigator.geolocation.getCurrentPosition(
+  pos => {
+    lat = pos.coords.latitude;
+    lng = pos.coords.longitude;
+    accuracy = pos.coords.accuracy;
+  },
+  err => {
+    document.getElementById('status').innerText = 'Location permission denied';
+  },
+  { enableHighAccuracy: true }
+);
+
+document.getElementById('visitForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  fetch(WEB_APP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      staff: document.getElementById('staff').value,
+      lat: lat,
+      lng: lng,
+      accuracy: accuracy
+    })
+  })
+  .then(r => r.json())
+  .then(() => {
+    document.getElementById('status').innerText = 'Submitted successfully';
+  })
+  .catch(() => {
+    document.getElementById('status').innerText = 'Submission failed';
+  });
+});
+</script>
+
+</body>
+</html>
